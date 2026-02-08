@@ -11,19 +11,22 @@
 
 #import <React/RCTBridge+Private.h>
 #import <React/RCTBridge.h>
-#import <ReactCommon/RCTTurboModuleManager.h>
 
 @implementation VisionCameraInstaller
 
 + (BOOL)installWithDelegate:(id<VisionCameraProxyDelegate>)delegate {
-  // TODO: Migrate away from RCTBridge to support new arch.
   RCTBridge* bridge = delegate.getBridge;
-  RCTCxxBridge* cxxBridge = (RCTCxxBridge*)bridge;
-  if (!cxxBridge.runtime) {
+  if (!bridge) {
     return NO;
   }
 
-  jsi::Runtime& runtime = *(jsi::Runtime*)cxxBridge.runtime;
+  // We use the private property 'runtime' which is exposed by RCTBridge+Private.h
+  // This avoids explicit casting to RCTCxxBridge.
+  if (!bridge.runtime) {
+    return NO;
+  }
+
+  jsi::Runtime& runtime = *(jsi::Runtime*)bridge.runtime;
 
   // global.VisionCameraProxy
   auto visionCameraProxy = std::make_shared<VisionCameraProxy>(runtime, bridge.jsCallInvoker, delegate);
